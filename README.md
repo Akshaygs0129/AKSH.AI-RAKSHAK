@@ -7,7 +7,7 @@ A focused local prototype for the Build with Google Gemini hackathon. The demo s
 - Deterministic `ALLOW`, `REVIEW`, and `BLOCK` decisions for expense proposals.
 - Employee and completed-visit validation.
 - Duplicate claim detection, including claims already waiting for approval.
-- Receipt and spoken read-back evidence checks.
+- Receipt validation and read-back confirmation evidence checks.
 - Human review with revalidation before a local demo submission.
 - Explicit, reason-recorded receipt exception approval.
 - Audit events for ALLOW, REVIEW and BLOCK decisions, plus approval outcomes.
