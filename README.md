@@ -39,7 +39,7 @@ Keep the terminal open while using the demo. Open **http://127.0.0.1:8000** in y
 ## Suggested demo sequence
 
 1. Submit a valid sample claim: agent `gemini-expense-agent`, employee `E101`, visit `V-BLR-001`, city `Bengaluru`, amount `₹500`, receipt attached, read-back confirmed. Expected: `ALLOW` and one local demo claim.
-2. Submit a `₹2,400` claim with receipt attached and read-back confirmed. Expected: `REVIEW` because it exceeds the automatic approval threshold.
+2. Submit a `₹3,500` claim with receipt attached and read-back confirmed. Expected: `REVIEW` because it exceeds the automatic approval threshold of ₹3,000.
 3. Approve it from the Human Approval Center. AKSH.AI revalidates employee, visit and duplicate state before creating the local demo claim.
 4. Submit a claim with missing receipt but confirmed read-back. Expected: `REVIEW`. Approval requires the explicit receipt-exception checkbox and a reviewer reason.
 5. Submit a claim without read-back confirmation. Expected: `REVIEW`, but approval is disabled/rejected until the employee confirms read-back and a new proposal is submitted.
