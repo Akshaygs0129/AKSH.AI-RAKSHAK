@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AKSH.AI — Action Governance</title>
+<style>
+:root{--bg:#0b1220;--panel:#14213a;--panel2:#1b2c48;--ink:#f4f7fb;--muted:#9aabc2;--amber:#f4a51c;--teal:#2dd4bf;--red:#fb7185;--line:#30435f;--blue:#8ab4f8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1c3454 0,transparent 36%),var(--bg);color:var(--ink);font:14px Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:28px 22px 50px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}.logo{font-size:25px;font-weight:850}.logo b{color:var(--amber)}.tag{border:1px solid var(--line);border-radius:99px;padding:8px 13px;color:var(--muted);font-size:11px;letter-spacing:.7px}
+h1{font-size:32px;margin:0 0 8px}.lead{color:var(--muted);line-height:1.6;margin:0 0 24px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}.stat,.card{background:linear-gradient(145deg,var(--panel),#111d31);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 16px 36px #0002}.stat-label{font-size:10px;color:var(--muted);letter-spacing:1px}.stat-value{font-size:27px;font-weight:850;margin-top:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card h2{font-size:15px;margin:0 0 18px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:14px}label{display:block;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.8px;margin-bottom:7px}input,select,textarea{width:100%;background:#0c1729;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:11px;font:inherit}textarea{min-height:65px;resize:vertical}button{border:0;border-radius:9px;padding:11px 15px;font-weight:800;cursor:pointer;background:var(--amber);color:#171717}button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}button.approve{background:#0f766e;color:white}button.reject{background:#9f1239;color:white}button:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap}.muted{color:var(--muted);font-size:11px;line-height:1.5}.decision{font-size:27px;font-weight:900;margin:8px 0}.allow,.approved{color:var(--teal)}.block,.rejected{color:var(--red)}.review,.pending{color:var(--amber)}.approval-list{display:grid;gap:12px}.approval{border:1px solid var(--line);border-radius:12px;padding:15px;background:#0d192b}.approval-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}.pill{font-size:10px;font-weight:800;border:1px solid var(--line);padding:5px 8px;border-radius:99px}.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.diff div{background:#101f34;border-radius:8px;padding:10px}.diff small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.approval textarea{margin:10px 0}.audit{margin-top:16px}.event{display:grid;grid-template-columns:125px 1fr 95px;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:12px;align-items:center}.status{text-align:right;font-weight:850}.empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}.foot{color:#7f91a9;font-size:10px;line-height:1.6;margin-top:18px}
+@media(max-width:850px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}@media(max-width:560px){.row,.diff{grid-template-columns:1fr}.top{align-items:flex-start;gap:12px;flex-direction:column}.event{grid-template-columns:1fr}.status{text-align:left}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="logo">AKSH<b>.</b>AI</div><div class="tag">MVP 0.5.1 · EXPENSE GOVERNANCE · LOCAL DEMO</div></header>
+<h1>Agent action governance</h1>
+<p class="lead">Evaluate proposed actions before execution. Gemini or another agent proposes an action; AKSH.AI independently validates it before any protected write.</p>
+
+<section class="stats">
+ <div class="stat"><div class="stat-label">TOTAL REQUESTS</div><div class="stat-value" id="totalCount">0</div></div>
+ <div class="stat"><div class="stat-label">PENDING APPROVALS</div><div class="stat-value pending" id="pendingCount">0</div></div>
+ <div class="stat"><div class="stat-label">APPROVED</div><div class="stat-value approved" id="approvedCount">0</div></div>
+ <div class="stat"><div class="stat-label">BLOCKED / REJECTED</div><div class="stat-value rejected" id="blockedCount">0</div></div>
+</section>
+
+<section class="card" style="margin-bottom:16px">
+<h2>Field expense claim · governance test bench</h2>
+<p class="muted">This form simulates the structured proposal that a voice agent would send after spoken read-back. It is not yet connected to Gemini Live.</p>
+<div class="row">
+ <div class="field"><label>AGENT ID</label><input id="expenseAgent" value="gemini-expense-agent"></div>
+ <div class="field"><label>EMPLOYEE ID</label><input id="employeeId" value="E101"></div>
+ <div class="field"><label>COMPLETED VISIT ID</label><input id="visitId" value="V-BLR-001"></div>
+ <div class="field"><label>CITY</label><input id="expenseCity" value="Bengaluru"></div>
+ <div class="field"><label>CATEGORY</label><select id="expenseCategory"><option>TRAVEL</option><option>MEALS</option><option>LODGING</option><option>OTHER</option></select></div>
+ <div class="field"><label>AMOUNT (INR)</label><input id="expenseAmount" type="number" min="1" value="2400"></div>
+</div>
+<div class="row">
+ <div class="field"><label><input id="receiptAttached" type="checkbox" style="width:auto"> Receipt attached</label></div>
+ <div class="field"><label><input id="readbackConfirmed" type="checkbox" style="width:auto"> Employee confirmed spoken read-back</label></div>
+</div>
+<div class="actions"><button id="expenseBtn" onclick="submitExpense()">Evaluate expense proposal</button><button id="refreshBtn" class="secondary" onclick="refreshAll()">Refresh all data</button></div>
+<div id="refreshStatus" class="muted" role="status" aria-live="polite" style="margin-top:8px">Dashboard data loads from the local API.</div>
+<div id="expenseResult" style="margin-top:14px"><div class="empty">Submit a sample claim to test ALLOW / REVIEW / BLOCK.</div></div>
+<div id="claimRows" style="margin-top:12px"></div>
+</section>
+
+<section class="card" id="result" style="margin-top:16px">
+<h2>Latest governance decision</h2>
+<div class="decision" style="color:var(--muted)">READY</div>
+<div class="muted">Evaluate an expense proposal to see AKSH.AI's independent ALLOW / REVIEW / BLOCK decision.</div>
+</section>
+
+<section class="card" style="margin-top:16px">
+<h2>Human approval center <span class="muted" id="queueLabel"></span></h2>
+<div id="approvalList" class="approval-list"><div class="empty">Loading approval requests...</div></div>
+</section>
+
+<section class="card audit">
+<h2>Decision audit trail</h2>
+<div id="auditRows" class="muted">Loading audit events...</div>
+</section>
+
+<p class="foot">AKSH.AI local prototype · Sample data only · In-memory storage · No verified administrator authentication or external expense-system integration. Data resets when the server restarts. Do not use real employee or customer data.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentCustomer = null;
+
+async function api(url, options={}) {
+ const response = await fetch(url, options);
+ const data = await response.json().catch(()=>({detail:"Invalid server response"}));
+ if(!response.ok) throw new Error(data.detail || `Request failed (${response.status})`);
+ return data;
+}
+
+async function submitExpense() {
+ const btn = $("expenseBtn"); btn.disabled = true; btn.textContent = "Evaluating proposal...";
+ const payload = {agent_id:$("expenseAgent").value.trim(), employee_id:$("employeeId").value.trim(),
+  visit_id:$("visitId").value.trim(), city:$("expenseCity").value.trim(), category:$("expenseCategory").value,
+  amount_inr:Number($("expenseAmount").value), receipt_attached:$("receiptAttached").checked,
+  spoken_readback_confirmed:$("readbackConfirmed").checked, idempotency_key:crypto.randomUUID()};
+ try {
+  const data = await api("/agent/actions/expense-claim", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const cls=data.decision.toLowerCase();
+  $("result").innerHTML=`<h2>Latest governance decision</h2><div class="decision ${cls}">${data.decision}</div><b>${escapeHtml((data.reason_codes||[]).join(" · "))}</b><p class="muted">${escapeHtml(data.message)}</p><p class="muted">Protected write executed: <b>${data.executed?"Yes — local demo ledger":"No"}</b></p>`;
+  $("expenseResult").innerHTML=`<div class="decision ${cls}">${data.decision}</div><b>${escapeHtml((data.reason_codes||[]).join(" · "))}</b><p class="muted">${escapeHtml(data.message)}</p><p class="muted">Executed: <b>${data.executed?"Yes":"No"}</b>${data.approval_id?` · Approval: ${escapeHtml(data.approval_id)}`:""}</p>`;
+  await refreshAll();
+ } catch(error) { $("expenseResult").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`; }
+ finally {btn.disabled=false;btn.textContent="Evaluate expense proposal";}
+}
+function renderApprovals(items) {
+ $("queueLabel").textContent = `(${items.filter(x=>x.status==="PENDING").length} pending)`;
+ if(!items.length) {
+  $("approvalList").innerHTML = '<div class="empty">No approval requests yet. Submit an expense proposal to create one.</div>';
+  return;
+ }
+ $("approvalList").innerHTML = items.map(item => `
+  <article class="approval">
+   <div class="approval-head">
+    <div><b>${escapeHtml(item.action)}</b><div class="muted">${item.action==="create_expense_claim" ? `Employee ${escapeHtml(item.employee_id)} · Agent ${escapeHtml(item.agent_id)}` : `Customer ${escapeHtml(item.customer_id || "—")} · Agent ${escapeHtml(item.agent_id)}`}</div></div>
+    <span class="pill ${item.status.toLowerCase()}">${item.status}</span>
+   </div>
+   <div class="diff">
+    ${item.action==="create_expense_claim" ? `<div><small>EMPLOYEE / VISIT</small>${escapeHtml(item.employee_id)} · ${escapeHtml(item.visit_id)}<br>${escapeHtml(item.city)}</div><div><small>PROPOSED CLAIM</small>₹${Number(item.amount_inr).toLocaleString("en-IN")} · ${escapeHtml(item.category)}<br>Receipt: ${item.receipt_attached?"Attached":"Missing"}</div>` : `<div><small>CURRENT ADDRESS</small>${escapeHtml(item.current_address || "—")}</div><div><small>PROPOSED ADDRESS</small>${escapeHtml(item.new_address || "—")}</div>`}
+   </div>
+   <div class="muted">Reason: ${(item.reason_codes||[]).join(", ")} · Submitted: ${new Date(item.created_at).toLocaleString()}</div>
+   ${item.status==="PENDING" ? `
+    ${item.action==="create_expense_claim" && !item.spoken_readback_confirmed ? '<div class="muted" style="color:#fca5a5">Read-back confirmation is missing. This request cannot be approved; obtain confirmation and submit a new proposal.</div>' : ''}
+    <label style="margin-top:12px">REVIEWER REASON${item.action==="create_expense_claim" && !item.receipt_attached ? ' (REQUIRED FOR RECEIPT EXCEPTION)' : ' (OPTIONAL)'}</label>
+    <textarea id="comment-${item.approval_id}" placeholder="Record the review decision..."></textarea>
+    ${item.action==="create_expense_claim" && !item.receipt_attached ? `<label><input type="checkbox" id="receipt-exception-${item.approval_id}" style="width:auto"> I explicitly authorize the missing-receipt exception</label>` : ''}
+    <div class="actions">
+     <button class="approve" ${item.action==="create_expense_claim" && !item.spoken_readback_confirmed ? 'disabled title="Read-back confirmation is required"' : ''} onclick="decide('${item.approval_id}','APPROVE')">Approve &amp; execute</button>
+     <button class="reject" onclick="decide('${item.approval_id}','REJECT')">Reject request</button>
+    </div>` : `
+    <div class="muted" style="margin-top:10px">Reviewed by ${escapeHtml(item.reviewer || "—")} · ${item.review_comment ? escapeHtml(item.review_comment) : "No comment"}</div>
+    <div class="muted">${item.claim_id ? `Demo claim submitted: ${escapeHtml(item.claim_id)}` : `Resulting address: ${escapeHtml(item.resulting_address || item.current_address || "—")}`}</div>`}
+  </article>
+ `).join("");
+}
+
+function escapeHtml(value) {
+ return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+async function decide(id, decision) {
+ const comment = $(`comment-${id}`)?.value || "";
+ const item = (await api("/approvals")).find(x=>x.approval_id===id);
+ const exceptionBox = $(`receipt-exception-${id}`);
+ const authorize_receipt_exception = Boolean(exceptionBox?.checked);
+ if(decision==="APPROVE" && item?.action==="create_expense_claim" && !item.receipt_attached && (!authorize_receipt_exception || !comment.trim())) {
+  alert("To approve without a receipt, check the exception box and provide a reviewer reason."); return;
+ }
+ const promptText = decision==="APPROVE"
+  ? "Approve this request? AKSH.AI will revalidate it before the local demo submission."
+  : "Reject this request? No demo submission will be created.";
+ if(!confirm(promptText)) return;
+ try {
+  const result = await api(`/approvals/${id}/decision`, {
+   method:"POST", headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({decision, reviewer:"demo-admin", comment, authorize_receipt_exception})
+  });
+  alert(result.status === "APPROVED" ? `Approved and revalidated. Demo claim ${result.claim_id || "submitted"}.` : "Rejected. No demo submission was created.");
+  await refreshAll();
+ } catch(error) {
+  alert(error.message);
+ }
+}
+
+async function loadApprovals() {
+ const items = await api("/approvals");
+ renderApprovals(items);
+ return items;
+}
+
+async function loadAudit() {
+ const events = await api("/audit");
+ $("auditRows").innerHTML = events.length ? events.slice().reverse().map(e => `
+  <div class="event">
+   <span class="muted">${new Date(e.timestamp).toLocaleString()}</span>
+   <span><b>${escapeHtml(e.action)}</b><br><span class="muted">${escapeHtml(e.agent_id)} · ${escapeHtml(e.customer_id)} · ${(e.reason_codes||[]).join(", ")}</span></span>
+   <span class="status ${String(e.decision).toLowerCase()}">${escapeHtml(e.decision)}${e.executed?" · DONE":""}</span>
+  </div>`).join("") : '<div class="empty">No audit events recorded yet.</div>';
+ return events;
+}
+
+async function refreshAll() {
+ const button = $("refreshBtn");
+ if(button) { button.disabled=true; button.textContent="Refreshing..."; }
+ $("refreshStatus").textContent = "Refreshing approvals, claims, audit trail and counters...";
+ try {
+  const [approvals, events, claims] = await Promise.all([
+   api("/approvals"), api("/audit"), api("/expense-claims")
+  ]);
+  renderApprovals(approvals);
+  renderAudit(events);
+  renderExpenseClaims(claims);
+  const pending = approvals.filter(x=>x.status==="PENDING").length;
+  const approved = approvals.filter(x=>x.status==="APPROVED").length;
+  const rejected = approvals.filter(x=>x.status==="REJECTED").length;
+  const blocked = events.filter(x=>x.decision==="BLOCK").length;
+  const allowed = events.filter(x=>x.decision==="ALLOW").length;
+  const reviewed = events.filter(x=>x.decision==="REVIEW").length;
+  $("totalCount").textContent = allowed + blocked + reviewed;
+  $("pendingCount").textContent = pending;
+  $("approvedCount").textContent = approved + allowed;
+  $("blockedCount").textContent = blocked + rejected;
+  $("refreshStatus").textContent = `Updated just now · ${claims.length} submitted claim(s), ${pending} pending approval(s), ${events.length} audit event(s).`;
+ } catch(error) {
+  console.error(error);
+  $("refreshStatus").textContent = `Refresh failed: ${error.message}`;
+  alert(`Refresh failed: ${error.message}`);
+ } finally {
+  if(button) { button.disabled=false; button.textContent="Refresh all data"; }
+ }
+}
+
+function renderExpenseClaims(claims) {
+ $("claimRows").innerHTML=claims.length?`<b>Submitted demo claims</b>`+claims.slice().reverse().map(c=>`<div class="event"><span class="muted">${new Date(c.created_at).toLocaleString()}</span><span><b>${escapeHtml(c.employee_id)} · ${escapeHtml(c.category)}</b><br><span class="muted">${escapeHtml(c.visit_id)} · ${escapeHtml(c.city)}</span></span><span class="status approved">₹${Number(c.amount_inr).toLocaleString("en-IN")}<br><small>${c.receipt_attached?"Receipt attached":"Receipt exception"}</small></span></div>`).join(""):'<div class="empty">No expense claims submitted yet.</div>';
+}
+
+function renderAudit(events) {
+ $("auditRows").innerHTML = events.length ? events.slice().reverse().map(e => `
+  <div class="event">
+   <span class="muted">${new Date(e.timestamp).toLocaleString()}</span>
+   <span><b>${escapeHtml(e.action)}</b><br><span class="muted">${escapeHtml(e.agent_id || "—")} · ${e.employee_id ? `Employee ${escapeHtml(e.employee_id)} · ${escapeHtml(e.category || "")}` : `Customer ${escapeHtml(e.customer_id || "—")}`} · ${(e.reason_codes||[]).map(escapeHtml).join(", ")}</span></span>
+   <span class="status ${String(e.decision).toLowerCase()}">${escapeHtml(e.decision)}${e.executed?" · DONE":""}</span>
+  </div>`).join("") : '<div class="empty">No audit events recorded yet.</div>';
+}
+
+async function init() {
+ await refreshAll();
+}
+init();
+</script>
+</body>
+</html>
