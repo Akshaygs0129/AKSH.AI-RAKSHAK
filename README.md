@@ -1,4 +1,4 @@
-# AKSH.AI MVP 0.5.1 — Expense Governance Demo
+# AKSH.AI RAKSHAK — Expense Governance Demo
 
 A focused local prototype for the Build with Google Gemini hackathon. The demo shows how an AI agent workflow can submit a structured expense proposal to an independent governance checkpoint before a protected write. The architecture supports read-back confirmation as part of the evidence validation process.
 
